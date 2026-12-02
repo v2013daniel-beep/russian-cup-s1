@@ -63,6 +63,34 @@ export async function loginAdmin(password: string) {
   return { success: true };
 }
 
+export async function changeAdminPassword(currentPassword: string, newPassword: string) {
+  await requireAdmin();
+
+  if (!newPassword || newPassword.length < 8) {
+    return { success: false, error: "Новый пароль должен быть не короче 8 символов" };
+  }
+
+  const admin = await prisma.admin.findFirst();
+
+  if (!admin) {
+    return { success: false, error: "Админ не настроен" };
+  }
+
+  const { compare, hash } = await import("bcryptjs");
+  const isValid = await compare(currentPassword, admin.password);
+
+  if (!isValid) {
+    return { success: false, error: "Текущий пароль неверный" };
+  }
+
+  await prisma.admin.update({
+    where: { id: admin.id },
+    data: { password: await hash(newPassword, 10) },
+  });
+
+  return { success: true };
+}
+
 export async function getDashboardStats() {
   await requireAdmin();
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { checkAdminAuth, updateSettings } from "@/server/actions/admin";
+import { checkAdminAuth, updateSettings, changeAdminPassword } from "@/server/actions/admin";
 import { useSiteData } from "@/hooks/useSiteData";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -32,6 +32,20 @@ export default function AdminSettingsPage() {
   const { data, refresh } = useSiteData();
   const [settings, setSettings] = useState<SettingsForm | null>(null);
   const [message, setMessage] = useState("");
+  const [pwdForm, setPwdForm] = useState({ current: "", next: "", confirm: "" });
+  const [pwdMessage, setPwdMessage] = useState("");
+
+  const handlePasswordChange = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (pwdForm.next !== pwdForm.confirm) {
+      setPwdMessage("Новые пароли не совпадают");
+      return;
+    }
+    const result = await changeAdminPassword(pwdForm.current, pwdForm.next);
+    setPwdMessage(result.success ? "Пароль изменён" : result.error || "Ошибка");
+    if (result.success) setPwdForm({ current: "", next: "", confirm: "" });
+    setTimeout(() => setPwdMessage(""), 4000);
+  };
 
   useEffect(() => {
     checkAdminAuth().then((isAdmin) => {
@@ -224,6 +238,43 @@ export default function AdminSettingsPage() {
           </Button>
         </div>
       </form>
+
+      <Card className="p-6 mt-8 max-w-xl">
+        <h2 className="text-xl font-display font-bold text-dota-gold mb-4">
+          Смена пароля администратора
+        </h2>
+        <form onSubmit={handlePasswordChange} className="space-y-4">
+          <Input
+            label="Текущий пароль"
+            type="password"
+            value={pwdForm.current}
+            onChange={(e) => setPwdForm((p) => ({ ...p, current: e.target.value }))}
+            required
+          />
+          <Input
+            label="Новый пароль (минимум 8 символов)"
+            type="password"
+            value={pwdForm.next}
+            onChange={(e) => setPwdForm((p) => ({ ...p, next: e.target.value }))}
+            required
+            minLength={8}
+          />
+          <Input
+            label="Новый пароль ещё раз"
+            type="password"
+            value={pwdForm.confirm}
+            onChange={(e) => setPwdForm((p) => ({ ...p, confirm: e.target.value }))}
+            required
+            minLength={8}
+          />
+          <Button type="submit">Изменить пароль</Button>
+          {pwdMessage && (
+            <p className={`text-sm ${pwdMessage === "Пароль изменён" ? "text-green-400" : "text-dota-red"}`}>
+              {pwdMessage}
+            </p>
+          )}
+        </form>
+      </Card>
     </div>
   );
 }
