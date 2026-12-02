@@ -1,11 +1,11 @@
 # Контекст работы над проектом
 
-**Обновлено:** 2026-09-29  
+**Обновлено:** 2026-12-02  
 **Проект:** Russian Cup S1 — лендинг/регистрация турнира по Dota 2  
 **Локальная папка:** `D:\KimiKod\Dota 2 new version`  
 **Резервная копия:** `D:\KimiKod\Project\russian-cup-s1`  
 **Репозиторий:** https://github.com/v2013daniel-beep/russian-cup-s1.git  
-**Домен:** https://russiancupturnament.com/ (+ www)  
+**Домен:** https://russiancupturnament.com/ (+ www), DNS — **Cloudflare** (A-записи DNS only) → VPS reg.ru **195.19.27.97** (старый 134.0.113.240 удалён reg.ru за неоплату 2026-12-02, восстановлено из GitHub)  
 **База данных:** Локальный PostgreSQL на VPS (`127.0.0.1:5432/russiancup`, user `russiancup`).
 Supabase **больше не используется** — из России соединения до него нестабильны (таймауты пула Prisma P2024 под нагрузкой, как transaction-, так и session-pooler). Данные перенесены из Supabase 2026-09-13 скриптами `export-data.mjs`/`import-data.mjs` (без таблицы visits — аналитика). URL к Supabase сохранён в бэкапе `.env.supabase.bak` на VPS.
 **Стек:** Next.js 14 + TypeScript + Tailwind + Prisma + PostgreSQL (локальный).  
@@ -238,3 +238,12 @@ Vercel-релей сгорел по квоте (DEPLOYMENT_DISABLED). Решен
 - /etc/hosts на VPS: пин tg-relay.russiancupturnament.com → 104.21.80.182, 172.67.153.27 (resolver VPS медленно подхватил смену NS; пин стабилен, CF anycast). Сторожок relay-health.sh обновлён под новый хост (cron каждые 10 мин, cron тот же).
 - Cloudflare: аккаунт tjviper@bk.ru, Account ID 9e3d72c3..., токены: workers-scoped (деплой воркера) + zone-scoped (DNS). Vercel больше не нужен для бота; старый аккаунт Vercel можно оставить как есть.
 - Проверено 02.12: getMe через новый релей ок, уведомления обоим админам дошли, бот запущен, сайт 200.
+
+## Сводка дня (2026-12-02)
+
+1. Старый VPS удалён reg.ru за неоплату → всё поднято с нуля на новом VPS 195.19.27.97 из GitHub (nginx, SSL certbot, PostgreSQL, сайт, бот, сторожок, автозапуск). Данные БД со старого сервера утеряны, старт с чистого сида.
+2. Голый IP редиректит на домен (nginx default_server → 301).
+3. Автобэкап БД: cron 04:17, дамп в /var/backups/russiancup (7 дней) + файлом в Telegram админу.
+4. В админке появилась смена пароля (Настройки → внизу, экшен changeAdminPassword).
+5. Релей: Vercel-аккаунт заморожен за квоту → DNS домена перенесён на Cloudflare, воркер повешен на tg-relay.russiancupturnament.com, TG_API_ROOT обновлён у бота и сайта. Vercel и Supabase полностью выведены из инфраструктуры.
+6. Проверено: сайт 200 (домен и www), бот запущен, уведомления обоим админам доставлены.
