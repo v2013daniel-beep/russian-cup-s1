@@ -229,3 +229,12 @@ IP Vercel периодически начинают/перестают блок�
 Старый VPS (134.0.113.240) удалён reg.ru за неоплату вместе с данными. Восстановлено из GitHub на новом VPS reg.ru: **IP 195.19.27.97**, та же схема (nginx + SSL certbot + systemd russiancup/russiancup-bot + PostgreSQL russiancup). DNS домена обновлён заказчиком, SSL выпущен, https работает, голый IP редиректит на домен. Доступы: скрипт D:\KimiKod\vps-tools\ssh-exec.mjs. База чистая (seed): старые заявки утеряны. Автобэкап: /usr/local/bin/db-backup.sh, cron 04:17 ежедневно → дамп в /var/backups/russiancup (хранятся 7 дней) + отправка файлом в Telegram админу (когда работает релей).
 
 **Релей СЛОМАН (блокирует бота и уведомления):** Vercel отключил проект russiancup-tg-relay за превышение бесплатной квоты CPU (DEPLOYMENT_DISABLED). Cloudflare Workers и deno.dev из РФ недоступны (Cloudflare режет TLS с RU IP на workers.dev), MTProto DC закрыты, netlify.app/onrender.com доступны. **План: новый аккаунт Vercel (другая почта) → деплой того же релея → обновить TG_API_ROOT в bot/.env и app/.env.** Запасной план: Render.com (бесплатно, без квот на запросы). Код релея Cloudflare: D:\KimiKod\tg-relay-worker (не пригодился, оставлен).
+
+## Релей переехал на Cloudflare Workers с нашим доменом (2026-12-02, финал)
+
+Vercel-релей сгорел по квоте (DEPLOYMENT_DISABLED). Решение без новых аккаунтов и денег: DNS домена перенесён с reg.ru на **Cloudflare** (NS: conrad/georgia.ns.cloudflare.com), воркер (D:\KimiKod\tg-relay-worker, задеплоен как russiancup-tg-relay) привязан к **tg-relay.russiancupturnament.com**. A-записи сайта в CF в режиме DNS only (трафик идёт напрямую на VPS 195.19.27.97, certbot не сломан). Секрет TG_BOT_TOKEN в воркере через wrangler secret.
+
+- **Новый TG_API_ROOT** (bot/.env и app/.env на VPS): `https://tg-relay.russiancupturnament.com/api/tg`
+- /etc/hosts на VPS: пин tg-relay.russiancupturnament.com → 104.21.80.182, 172.67.153.27 (resolver VPS медленно подхватил смену NS; пин стабилен, CF anycast). Сторожок relay-health.sh обновлён под новый хост (cron каждые 10 мин, cron тот же).
+- Cloudflare: аккаунт tjviper@bk.ru, Account ID 9e3d72c3..., токены: workers-scoped (деплой воркера) + zone-scoped (DNS). Vercel больше не нужен для бота; старый аккаунт Vercel можно оставить как есть.
+- Проверено 02.12: getMe через новый релей ок, уведомления обоим админам дошли, бот запущен, сайт 200.
