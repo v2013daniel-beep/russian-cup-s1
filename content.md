@@ -223,3 +223,9 @@ IP Vercel периодически начинают/перестают блок�
 ## Индивидуальная регистрация (2026-10-16)
 
 Командная регистрация (капитан + 5 игроков) заменена на индивидуальную: каждый регистрируется сам за себя, распределение по командам будет позже. Форма: имя, никнейм, MMR, Telegram, Discord, Email, Dotabuff/Steam (необязательно). В БД каждая заявка = Team с teamTag "SOLO" и teamName "Игрок <ник>" (схема не менялась, админка работает как раньше). Для SOLO проверка дубликата названия отключена. Поток уведомлений (reg_ deep link) и оплаты (createTelegramPayment) не изменился.
+
+## Переезд на новый VPS (2026-12-02)
+
+Старый VPS (134.0.113.240) удалён reg.ru за неоплату вместе с данными. Восстановлено из GitHub на новом VPS reg.ru: **IP 195.19.27.97**, та же схема (nginx + SSL certbot + systemd russiancup/russiancup-bot + PostgreSQL russiancup). DNS домена обновлён заказчиком, SSL выпущен, https работает, голый IP редиректит на домен. Доступы: скрипт D:\KimiKod\vps-tools\ssh-exec.mjs. База чистая (seed): старые заявки утеряны. Автобэкап: /usr/local/bin/db-backup.sh, cron 04:17 ежедневно → дамп в /var/backups/russiancup (хранятся 7 дней) + отправка файлом в Telegram админу (когда работает релей).
+
+**Релей СЛОМАН (блокирует бота и уведомления):** Vercel отключил проект russiancup-tg-relay за превышение бесплатной квоты CPU (DEPLOYMENT_DISABLED). Cloudflare Workers и deno.dev из РФ недоступны (Cloudflare режет TLS с RU IP на workers.dev), MTProto DC закрыты, netlify.app/onrender.com доступны. **План: новый аккаунт Vercel (другая почта) → деплой того же релея → обновить TG_API_ROOT в bot/.env и app/.env.** Запасной план: Render.com (бесплатно, без квот на запросы). Код релея Cloudflare: D:\KimiKod\tg-relay-worker (не пригодился, оставлен).
